@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1a6f60">
+<title>My Tools</title>
+<style>
+:root{--g:#1a6f60;--g2:#e3f1ee;--bg:#f5f6f8;--t:#161b22;--m:#6b7280;--r:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:16px 20px;background:#fff;position:sticky;top:0;z-index:5}
+.top h1,.top h2{margin:0;font-size:26px;flex:1}
+.top h2{font-size:20px}
+.back{background:var(--g2);color:var(--g);border:0;border-radius:12px;width:40px;height:40px;font-size:20px;font-weight:700}
+.wrap{padding:16px 18px 40px}
+.banner{background:var(--g);color:#fff;border-radius:28px;padding:26px}
+.banner small{letter-spacing:1.5px;opacity:.85;font-size:15px}
+.banner h3{margin:8px 0;font-size:26px;line-height:1.3}
+.banner p{margin:0;opacity:.85}
+.sec{font-size:24px;font-weight:700;margin:26px 0 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tool{background:#fff;border-radius:22px;padding:20px 4px;text-align:center;text-decoration:none;color:var(--t);font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:130px;justify-content:center}
+.tool .ic{width:54px;height:54px;border-radius:16px;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:16px}
+label{display:block;font-size:12px;color:var(--m);margin-top:6px}
+input,select,textarea{width:100%;padding:11px;margin:4px 0;border:1px solid #d6dae0;border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+button.b{background:var(--g);color:#fff;border:0;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;width:100%;margin-top:6px}
+button.s{background:var(--g2);color:var(--g);border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+button.d{background:#fee2e2;color:var(--r)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.res{background:var(--g2);color:var(--g);border-radius:12px;padding:12px;margin-top:8px;font-weight:700;font-size:17px;word-break:break-word}
+.small{font-size:12px;color:var(--m)}
+.pos{color:var(--g)}.neg{color:var(--r)}
+.item{border-top:1px solid #eee;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item:first-child{border:0}
+.big{font-size:30px;font-weight:800}
+.hero{background:var(--g);color:#fff}
+.hero .small{color:#d7ece7}
+.calcx{font-size:34px;text-align:right;min-height:48px;word-break:break-all;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.k{height:58px;border:0;border-radius:16px;font-size:22px;font-weight:700;background:#fff;color:var(--t)}
+.k.o{background:var(--g2);color:var(--g)}.k.eq{background:var(--g);color:#fff}
+.bar{height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--g)}
+.dots{display:flex;gap:6px;margin-top:8px}
+.dot{flex:1;text-align:center;font-size:11px;color:var(--m)}
+.dot b{display:block;margin:3px auto 0;width:32px;height:32px;line-height:32px;border-radius:50%;background:#e5e7eb;color:#fff;font-size:15px}
+.dot.on b{background:var(--g)}
+.sw{font-size:52px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;padding:24px 0}
+#view{display:none}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="top"><h1>My Tools</h1><span style="font-size:26px">▦</span></div>
+  <div class="wrap">
+    <div class="banner"><small>SELAMAT DATANG</small><h3>Semua kebutuhan dalam satu aplikasi.</h3><p>Praktis, sederhana, dan offline.</p></div>
+    <div class="sec">Semua Tools</div>
+    <div class="grid3" id="grid"></div>
+    <div class="sec" style="font-size:16px">Backup Data</div>
+    <div class="row">
+      <button class="s" onclick="ex()">Ekspor</button>
+      <button class="s" onclick="$('imp').click()">Impor</button>
+    </div>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="im(event)">
+  </div>
+</div>
+
+<div id="view">
+  <div class="top"><button class="back" onclick="history.back()">←</button><h2 id="vt"></h2></div>
+  <div class="wrap" id="vb"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const fmt=n=>(+n).toLocaleString('id-ID',{maximumFractionDigits:4});
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>ymd(new Date());
+const KEY='mytools_v1';
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+DB=Object.assign({fin:[],notes:[],rem:[],sav:[],hab:[],upah:2000},DB||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const vb=h=>{$('vb').innerHTML=h};
+const T={};
+let swT=null;
+
+/* ===== ROUTER ===== */
+function route(){
+  const id=location.hash.slice(1);
+  clearInterval(swT);
+  if(T[id]){
+    $('home').style.display='none';$('view').style.display='block';
+    $('vt').textContent=T[id].n;T[id].r();window.scrollTo(0,0);
+  }else{
+    $('home').style.display='block';$('view').style.display='none';
+  }
+}
+window.addEventListener('hashchange',route);
+
+/* ===== 1. KALKULATOR ===== */
+let ce='';
+T.kalkulator={n:'Kalkulator',i:'🧮',r(){
+  const ks=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','(',')'];
+  vb(`<div class="card"><div class="calcx" id="cx">0</div></div><div class="keys">${ks.map(k=>`<button class="k ${'C⌫%÷×−+'.includes(k)?'o':''}" onclick="ck('${k}')">${k}</button>`).join('')}<button class="k eq" style="grid-column:span 4" onclick="ck('=')">=</button></div>`);
+  ce='';
+}};
+function calc(s){
+  const e=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/(\d+(\.\d+)?)%/g,'($1/100)');
+  if(!/^[0-9+\-*\/.()\s]+$/.test(e))return 'Error';
+  try{const r=Function('"use strict";return ('+e+')')();return isFinite(r)?String(+r.toPrecision(12)):'Error'}catch(x){return 'Error'}
+}
+function ck(k){
+  if(ce==='Error')ce='';
+  if(k==='C')ce='';else if(k==='⌫')ce=ce.slice(0,-1);else if(k==='=')ce=ce?calc(ce):'';else ce+=k;
+  $('cx').textContent=ce||'0';
+}
+
+/* ===== 2. PERSENTASE ===== */
+T.persen={n:'Persentase',i:'％',r(){
+  const two=(a,b,pa,pb)=>`<div class="row"><input id="${a}" type="number" inputmode="decimal" placeholder="${pa}" oninput="pc()"><input id="${b}" type="number" inputmode="decimal" placeholder="${pb}" oninput="pc()"></div>`;
+  vb(`<div class="card"><h2>X% dari Y</h2>${two('a1','b1','X (%)','Y')}<div class="res" id="r1">-</div></div>
+  <div class="card"><h2>X adalah berapa % dari Y</h2>${two('a2','b2','X','Y')}<div class="res" id="r2">-</div></div>
+  <div class="card"><h2>Naik / turun dari X ke Y</h2>${two('a3','b3','X (awal)','Y (akhir)')}<div class="res" id="r3">-</div></div>
+  <div class="card"><h2>Diskon</h2>${two('a4','b4','Harga (Rp)','Diskon (%)')}<div class="res" id="r4">-</div></div>`);
+}};
+function pc(){
+  const g=i=>parseFloat($(i).value),ok=(...a)=>a.every(x=>!isNaN(x));
+  let a=g('a1'),b=g('b1');$('r1').textContent=ok(a,b)?fmt(a/100*b):'-';
+  a=g('a2');b=g('b2');$('r2').textContent=ok(a,b)&&b!=0?fmt(a/b*100)+'%':'-';
+  a=g('a3');b=g('b3');$('r3').textContent=ok(a,b)&&a!=0?(b>=a?'Naik ':'Turun ')+fmt(Math.abs((b-a)/a*100))+'%':'-';
+  a=g('a4');b=g('b4');$('r4').textContent=ok(a,b)?'Bayar '+rp(a*(1-b/100))+' · Hemat '+rp(a*b/100):'-';
+}
+
+/* ===== 3. KEUANGAN ===== */
+T.keu={n:'Keuangan',i:'👛',r(){
+  vb(`<div class="card hero" id="ks"></div>
+  <div class="card"><h2>Catat Transaksi</h2>
+   <select id="kt"><option value="in">Pemasukan</option><option value="out">Pengeluaran</option></select>
+   <input id="kn" type="number" inputmode="numeric" placeholder="Nominal (Rp)">
+   <input id="kk" placeholder="Keterangan (mis. bensin, makan)">
+   <button class="b" onclick="kAdd()">+ Simpan</button></div>
+  <div class="card"><h2>Riwayat</h2><div id="kl"></div></div>`);
+  kr();
+}};
+function kAdd(){
+  const n=+$('kn').value;if(!n)return;
+  DB.fin.push({id:Date.now(),d:today(),k:$('kt').value,n,t:$('kk').value.trim()});
+  save();$('kn').value='';$('kk').value='';kr();
+}
+function kDel(id){if(confirm('Hapus transaksi ini?')){DB.fin=DB.fin.filter(x=>x.id!=id);save();kr()}}
+function kr(){
+  const m=today().slice(0,7);let a=0,b=0,ma=0,mb=0;
+  DB.fin.forEach(x=>{const v=x.k=='in';v?a+=x.n:b+=x.n;if(x.d.startsWith(m))v?ma+=x.n:mb+=x.n});
+  $('ks').innerHTML=`<div class="small">SALDO</div><div class="big">${rp(a-b)}</div><div class="small" style="margin-top:6px">Bulan ini: masuk ${rp(ma)} · keluar ${rp(mb)}</div>`;
+  const l=DB.fin.slice().sort((x,y)=>y.id-x.id);
+  $('kl').innerHTML=l.length?l.map(x=>`<div class="item"><div><b>${esc(x.t)||(x.k=='in'?'Pemasukan':'Pengeluaran')}</b><div class="small">${x.d}</div></div><div><b class="${x.k=='in'?'pos':'neg'}">${x.k=='in'?'+':'−'}${rp(x.n)}</b> <button class="s d" onclick="kDel(${x.id})">✕</button></div></div>`).join(''):'<p class="small">Belum ada transaksi.</p>';
+}
+
+/* ===== 4. CATATAN ===== */
+T.catatan={n:'Catatan',i:'📝',r(){
+  vb(`<div class="card"><h2>Catatan Baru</h2><input id="nj" placeholder="Judul"><textarea id="nx" rows="4" placeholder="Isi catatan..."></textarea><button class="b" onclick="nAdd()">+ Simpan</button></div>
+  <input id="nq" placeholder="🔍 Cari catatan..." oninput="nr()"><div id="nl" style="margin-top:8px"></div>`);
+  nr();
+}};
+function nAdd(){
+  const t=$('nj').value.trim(),x=$('nx').value.trim();if(!t&&!x)return;
+  DB.notes.unshift({id:Date.now(),t,x,d:today(),p:false});save();$('nj').value='';$('nx').value='';nr();
+}
+function nPin(id){const n=DB.notes.find(a=>a.id==id);n.p=!n.p;save();nr()}
+function nDel(id){if(confirm('Hapus catatan ini?')){DB.notes=DB.notes.filter(a=>a.id!=id);save();nr()}}
+function nEdit(id){const n=DB.notes.find(a=>a.id==id);const t=prompt('Judul',n.t);if(t===null)return;n.t=t;const x=prompt('Isi',n.x);if(x!==null)n.x=x;save();nr()}
+function nr(){
+  const q=($('nq').value||'').toLowerCase();
+  const l=DB.notes.filter(n=>(n.t+' '+n.x).toLowerCase().includes(q)).sort((a,b)=>b.p-a.p);
+  $('nl').innerHTML=l.length?l.map(n=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>${n.p?'📌 ':''}${esc(n.t)||'(tanpa judul)'}</b><span class="small">${n.d}</span></div><div style="white-space:pre-wrap;margin:6px 0">${esc(n.x)}</div><div class="row"><button class="s" onclick="nPin(${n.id})">${n.p?'Lepas pin':'📌 Pin'}</button><button class="s" onclick="nEdit(${n.id})">✏ Edit</button><button class="s d" onclick="nDel(${n.id})">🗑</button></div></div>`).join(''):'<p class="small">Belum ada catatan.</p>';
+}
+
+/* ===== 5. KALKULATOR KURIR ===== */
+T.kurir={n:'Kalkulator Kurir',i:'🚚',r(){
+  vb(`<div class="card"><h2>Penghasilan Harian</h2>
+   <label>Paket terkirim</label><input id="kp" type="number" inputmode="numeric" oninput="kc()">
+   <label>Upah per paket (Rp)</label><input id="ku" type="number" inputmode="numeric" value="${DB.upah}" oninput="kc()">
+   <div class="row"><div><label>Bonus (Rp)</label><input id="kb" type="number" inputmode="numeric" oninput="kc()"></div><div><label>BBM/biaya (Rp)</label><input id="kg" type="number" inputmode="numeric" oninput="kc()"></div></div>
+   <div class="res" id="kr1">-</div></div>
+  <div class="card"><h2>COD & Setoran</h2>
+   <label>Total COD terkirim (Rp)</label><input id="kc1" type="number" inputmode="numeric" oninput="kc()">
+   <label>Yang sudah disetor (Rp)</label><input id="kc2" type="number" inputmode="numeric" oninput="kc()">
+   <div class="res" id="kr2">-</div></div>`);
+  kc();
+}};
+function kc(){
+  const g=i=>+$(i).value||0;
+  DB.upah=g('ku');save();
+  const upah=g('kp')*g('ku'),net=upah+g('kb')-g('kg');
+  $('kr1').innerHTML=`Bersih: <span class="${net<0?'neg':''}">${rp(net)}</span><div class="small">${g('kp')} paket × ${rp(g('ku'))} = ${rp(upah)}</div>`;
+  const sel=g('kc2')-g('kc1');
+  $('kr2').innerHTML=g('kc1')?(sel<0?`<span class="neg">Kurang setor ${rp(-sel)}</span>`:sel>0?`Lebih setor ${rp(sel)}`:'✔ Setoran pas'):'-';
+}
+
+/* ===== 6. KONVERSI SATUAN ===== */
+const UN={Panjang:{mm:.001,cm:.01,m:1,km:1000,inci:.0254,kaki:.3048,mil:1609.344},
+Berat:{mg:1e-6,g:.001,kg:1,ons:.1,pon:.45359237,kuintal:100,ton:1000},
+Volume:{ml:.001,liter:1,'m³':1000,galon:3.78541},
+Kecepatan:{'m/s':1,'km/jam':1/3.6,mph:.44704,knot:.514444},
+Suhu:{'°C':1,'°F':1,'K':1}};
+T.konversi={n:'Konversi Satuan',i:'⇄',r(){
+  vb(`<div class="card"><select id="vc" onchange="vCat()">${Object.keys(UN).map(k=>`<option>${k}</option>`).join('')}</select>
+  <input id="vi" type="number" inputmode="decimal" placeholder="Nilai" oninput="vCalc()">
+  <div class="row"><select id="vf" onchange="vCalc()"></select><select id="vt2" onchange="vCalc()"></select></div>
+  <div class="res" id="vr">-</div></div>`);
+  vCat();
+}};
+function vCat(){
+  const u=Object.keys(UN[$('vc').value]),o=u.map(x=>`<option>${x}</option>`).join('');
+  $('vf').innerHTML=o;$('vt2').innerHTML=o;if(u.length>1)$('vt2').selectedIndex=1;vCalc();
+}
+function vCalc(){
+  const c=$('vc').value,v=parseFloat($('vi').value),f=$('vf').value,t=$('vt2').value;
+  if(isNaN(v)){$('vr').textContent='-';return}
+  let r;
+  if(c=='Suhu'){
+    const C=f=='°C'?v:f=='°F'?(v-32)*5/9:v-273.15;
+    r=t=='°C'?C:t=='°F'?C*9/5+32:C+273.15;
+  }else r=v*UN[c][f]/UN[c][t];
+  $('vr').textContent=fmt(r)+' '+t;
+}
+
+/* ===== 7. PENGINGAT ===== */
+T.ingat={n:'Pengingat',i:'⏰',r(){
+  const d=new Date(Date.now()+36e5),dv=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  vb(`<div class="card"><h2>Pengingat Baru</h2><input id="rt" placeholder="Apa yang diingat? (mis. Setor COD)"><input id="rw" type="datetime-local" value="${dv}"><button class="b" onclick="rAdd()">+ Simpan</button>
+  <p class="small">Pengingat berbunyi saat aplikasi sedang terbuka. Untuk alarm yang pasti berbunyi, pakai juga aplikasi Jam di HP.</p></div>
+  <div class="card"><h2>Daftar</h2><div id="rl"></div></div>`);
+  try{if('Notification' in window&&Notification.permission=='default')Notification.requestPermission()}catch(e){}
+  rr();
+}};
+function rAdd(){
+  const t=$('rt').value.trim(),w=$('rw').value;if(!t||!w){alert('Isi judul dan waktu');return}
+  DB.rem.push({id:Date.now(),t,w,done:false});save();$('rt').value='';rr();
+}
+function rDel(id){DB.rem=DB.rem.filter(x=>x.id!=id);save();rr()}
+function rr(){
+  const l=DB.rem.slice().sort((a,b)=>a.w<b.w?-1:1);
+  $('rl').innerHTML=l.length?l.map(x=>`<div class="item"><div><b>${esc(x.t)}</b><div class="small">${x.w.replace('T',' ')} ${x.done?'· ✔ sudah berbunyi':''}</div></div><button class="s d" onclick="rDel(${x.id})">✕</button></div>`).join(''):'<p class="small">Belum ada pengingat.</p>';
+}
+function checkRem(){
+  const now=new Date();let ch=false;
+  DB.rem.forEach(r=>{
+    if(!r.done&&new Date(r.w)<=now){
+      r.done=true;ch=true;
+      try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+      try{if('Notification' in window&&Notification.permission=='granted')new Notification('⏰ Pengingat',{body:r.t})}catch(e){}
+      setTimeout(()=>alert('⏰ '+r.t),50);
+    }
+  });
+  if(ch){save();if($('rl'))rr()}
+}
+setInterval(checkRem,15000);
+
+/* ===== 8. TARGET TABUNGAN ===== */
+T.tabung={n:'Target Tabungan',i:'🐷',r(){
+  vb(`<div class="card"><h2>Target Baru</h2><input id="sn" placeholder="Nama target (mis. Motor baru)"><input id="st" type="number" inputmode="numeric" placeholder="Target (Rp)"><label>Tenggat (opsional)</label><input id="sd" type="date"><button class="b" onclick="sAdd()">+ Buat Target</button></div><div id="sl"></div>`);
+  sr();
+}};
+function sAdd(){
+  const n=$('sn').value.trim(),t=+$('st').value;if(!n||!t){alert('Isi nama dan target');return}
+  DB.sav.push({id:Date.now(),n,t,s:0,dl:$('sd').value});save();$('sn').value='';$('st').value='';sr();
+}
+function sDep(id,sign){
+  const v=+$('sa'+id).value;if(!v)return;
+  const s=DB.sav.find(x=>x.id==id);s.s=Math.max(0,s.s+sign*v);save();sr();
+}
+function sDel(id){if(confirm('Hapus target ini?')){DB.sav=DB.sav.filter(x=>x.id!=id);save();sr()}}
+function sr(){
+  $('sl').innerHTML=DB.sav.length?DB.sav.map(s=>{
+    const p=Math.min(100,s.s/s.t*100),sisa=s.t-s.s;let info='';
+    if(sisa<=0)info='🎉 Target tercapai!';
+    else if(s.dl){const d=Math.ceil((new Date(s.dl)-new Date(today()))/864e5);info=d>0?`Perlu ${rp(sisa/d)}/hari atau ${rp(sisa/(d/30))}/bulan (${d} hari lagi)`:'Tenggat sudah lewat';}
+    return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(s.n)}</b><b>${p.toFixed(0)}%</b></div><div class="bar"><i style="width:${p}%"></i></div><div class="small">${rp(s.s)} dari ${rp(s.t)}</div>${info?`<div class="small pos" style="margin-top:4px">${info}</div>`:''}<input id="sa${s.id}" type="number" inputmode="numeric" placeholder="Nominal (Rp)"><div class="row"><button class="s" onclick="sDep(${s.id},1)">+ Tambah</button><button class="s" onclick="sDep(${s.id},-1)">− Ambil</button><button class="s d" onclick="sDel(${s.id})">🗑</button></div></div>`;
+  }).join(''):'<p class="small">Belum ada target.</p>';
+}
+
+/* ===== 9. STOPWATCH ===== */
+let sw={run:false,t0:0,acc:0,laps:[]};
+const swTime=()=>sw.acc+(sw.run?Date.now()-sw.t0:0);
+const swFmt=ms=>pad(Math.floor(ms/6e4))+':'+pad(Math.floor(ms/1000)%60)+'.'+pad(Math.floor(ms/10)%100);
+T.stopwatch={n:'Stopwatch',i:'⏱',r(){
+  vb(`<div class="card"><div class="sw" id="swd">00:00.00</div>
+  <div class="row"><button class="b" id="swb" onclick="swToggle()"></button><button class="b" style="background:var(--g2);color:var(--g)" onclick="swLap()">Lap</button><button class="b" style="background:#fee2e2;color:var(--r)" onclick="swReset()">Reset</button></div></div>
+  <div class="card"><h2>Lap</h2><div id="swl"></div></div>`);
+  swUi();swT=setInterval(()=>{$('swd').textContent=swFmt(swTime())},50);
+}};
+function swUi(){
+  $('swb').textContent=sw.run?'Stop':'Start';$('swd').textContent=swFmt(swTime());
+  $('swl').innerHTML=sw.laps.length?sw.laps.map((l,i)=>`<div class="item"><span>Lap ${i+1}</span><b>${swFmt(l)}</b></div>`).reverse().join(''):'<p class="small">Belum ada lap.</p>';
+}
+function swToggle(){if(sw.run){sw.acc+=Date.now()-sw.t0;sw.run=false}else{sw.t0=Date.now();sw.run=true}swUi()}
+function swLap(){if(swTime()>0){sw.laps.push(swTime());swUi()}}
+function swReset(){sw={run:false,t0:0,acc:0,laps:[]};swUi()}
+
+/* ===== 10. QR CODE ===== */
+const gfMul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+function rsGen(d){const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=gfMul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=gfMul(root,2)}return r}
+function rsRem(data,gen){const r=new Array(gen.length).fill(0);for(const b of data){const f=b^r.shift();r.push(0);gen.forEach((c,i)=>{r[i]^=gfMul(c,f)})}return r}
+function qrMake(text){
+  const bytes=Array.from(new TextEncoder().encode(text));
+  const DC=[19,34,55,80,108,136],EC=[7,10,15,20,26,18],NB=[1,1,1,1,1,2];
+  let v=-1;for(let i=0;i<6;i++){if(bytes.length<=Math.floor((DC[i]*8-12)/8)){v=i;break}}
+  if(v<0)return null;
+  const ver=v+1,size=17+4*ver;
+  const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,8);bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,DC[v]*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}
+  for(let p=0xEC;data.length<DC[v];p^=0xEC^0x11)data.push(p);
+  const nb=NB[v],per=DC[v]/nb,gen=rsGen(EC[v]),blocks=[];
+  for(let b=0;b<nb;b++){const d=data.slice(b*per,(b+1)*per);blocks.push({d,e:rsRem(d,gen)})}
+  const all=[];
+  for(let i=0;i<per;i++)blocks.forEach(b=>all.push(b.d[i]));
+  for(let i=0;i<EC[v];i++)blocks.forEach(b=>all.push(b.e[i]));
+  const M=[],F=[];
+  for(let y=0;y<size;y++){M.push(new Array(size).fill(false));F.push(new Array(size).fill(false))}
+  const sf=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<size;i++){sf(6,i,i%2==0);sf(i,6,i%2==0)}
+  const fin=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size){const d=Math.max(Math.abs(dx),Math.abs(dy));sf(x,y,d!=2&&d!=4)}}};
+  fin(3,3);fin(size-4,3);fin(3,size-4);
+  if(ver>1){const c=size-7;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)sf(c+dx,c+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}
+  const fb=mask=>{
+    const d=(1<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);
+    const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)==1;
+    for(let i=0;i<=5;i++)sf(8,i,g(i));
+    sf(8,7,g(6));sf(8,8,g(7));sf(7,8,g(8));
+    for(let i=9;i<15;i++)sf(14-i,8,g(i));
+    for(let i=0;i<8;i++)sf(size-1-i,8,g(i));
+    for(let i=8;i<15;i++)sf(8,size-15+i,g(i));
+    sf(8,size-8,true);
+  };
+  fb(0);
+  let k=0;
+  for(let right=size-1;right>=1;right-=2){
+    if(right==6)right=5;
+    for(let vert=0;vert<size;vert++){
+      for(let j=0;j<2;j++){
+        const x=right-j,up=((right+1)&2)==0,y=up?size-1-vert:vert;
+        if(!F[y][x]&&k<all.length*8){M[y][x]=((all[k>>>3]>>>(7-(k&7)))&1)==1;k++}
+      }
+    }
+  }
+  const mf=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+  const ap=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&mf[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{
+    let p=0;
+    for(let a=0;a<2;a++)for(let i=0;i<size;i++){let run=1;for(let j=1;j<size;j++){const c=a?M[j][i]:M[i][j],q=a?M[j-1][i]:M[i][j-1];if(c==q){run++;if(run==5)p+=3;else if(run>5)p++}else run=1}}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c==M[y][x+1]&&c==M[y+1][x]&&c==M[y+1][x+1])p+=3}
+    let dk=0;M.forEach(r=>r.forEach(c=>{if(c)dk++}));
+    return p+Math.floor(Math.abs(dk*20-size*size*10)/(size*size))*10;
+  };
+  let best=0,bp=1e9;
+  for(let m=0;m<8;m++){ap(m);fb(m);const p=pen();if(p<bp){bp=p;best=m}ap(m)}
+  ap(best);fb(best);
+  return M;
+}
+T.qr={n:'QR Code',i:'▦',r(){
+  vb(`<div class="card"><h2>Teks / Link / Nomor</h2><textarea id="qt" rows="3" placeholder="Ketik teks atau tempel link..." oninput="qrDraw()"></textarea><p class="small" id="qm">Maksimal 134 karakter.</p>
+  <div style="text-align:center"><canvas id="qc" width="10" height="10" style="max-width:100%"></canvas></div>
+  <button class="b" onclick="qrSave()">Simpan Gambar</button></div>`);
+}};
+function qrDraw(){
+  const t=$('qt').value,c=$('qc'),x=c.getContext('2d');
+  if(!t){c.width=c.height=10;$('qm').textContent='Maksimal 134 karakter.';return}
+  const m=qrMake(t);
+  if(!m){$('qm').textContent='⚠ Teks terlalu panjang (maks 134 karakter).';return}
+  $('qm').textContent='';
+  const n=m.length,q=4,sc=Math.max(1,Math.floor(280/(n+2*q))),px=(n+2*q)*sc;
+  c.width=c.height=px;x.fillStyle='#fff';x.fillRect(0,0,px,px);x.fillStyle='#000';
+  for(let y=0;y<n;y++)for(let i=0;i<n;i++)if(m[y][i])x.fillRect((i+q)*sc,(y+q)*sc,sc,sc);
+}
+function qrSave(){
+  const c=$('qc');if(c.width<20){alert('Isi teks dulu');return}
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='qrcode.png';a.click();
+}
+
+/* ===== 11. PASSWORD GENERATOR ===== */
+T.pass={n:'Password Generator',i:'✱',r(){
+  vb(`<div class="card"><div class="res" id="pw" style="font-family:monospace;font-size:19px">-</div>
+  <label>Panjang: <b id="pl">16</b></label><input type="range" id="pn" min="8" max="32" value="16" oninput="$('pl').textContent=this.value;pGen()">
+  <label><input type="checkbox" id="p1" checked onchange="pGen()" style="width:auto"> Huruf besar (A-Z)</label>
+  <label><input type="checkbox" id="p2" checked onchange="pGen()" style="width:auto"> Huruf kecil (a-z)</label>
+  <label><input type="checkbox" id="p3" checked onchange="pGen()" style="width:auto"> Angka (0-9)</label>
+  <label><input type="checkbox" id="p4" checked onchange="pGen()" style="width:auto"> Simbol (!@#$...)</label>
+  <div class="row"><button class="b" onclick="pGen()">🔄 Buat Baru</button><button class="b" onclick="pCopy()">📋 Salin</button></div></div>`);
+  pGen();
+}};
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
+function pGen(){
+  const sets=[];
+  if($('p1').checked)sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
+  if($('p2').checked)sets.push('abcdefghijkmnopqrstuvwxyz');
+  if($('p3').checked)sets.push('23456789');
+  if($('p4').checked)sets.push('!@#$%^&*-_+=?');
+  if(!sets.length){$('pw').textContent='Pilih minimal satu jenis';return}
+  const L=+$('pn').value,pool=sets.join(''),out=[];
+  sets.forEach(s=>out.push(s[rnd(s.length)]));
+  while(out.length<L)out.push(pool[rnd(pool.length)]);
+  for(let i=out.length-1;i>0;i--){const j=rnd(i+1);[out[i],out[j]]=[out[j],out[i]]}
+  $('pw').textContent=out.join('');
+}
+function pCopy(){
+  const t=$('pw').textContent;
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();alert('Tersalin')};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(()=>alert('Tersalin'),fb);else fb();
+}
+
+/* ===== 12. HABIT TRACKER ===== */
+const HD=['M','S','S','R','K','J','S'];
+T.habit={n:'Habit Tracker',i:'✔',r(){
+  vb(`<div class="card"><h2>Kebiasaan Baru</h2><input id="hn" placeholder="Mis. Sholat tepat waktu, Olahraga"><button class="b" onclick="hAdd()">+ Tambah</button></div><div id="hl"></div>`);
+  hr();
+}};
+function hAdd(){const n=$('hn').value.trim();if(!n)return;DB.hab.push({id:Date.now(),n,days:{}});save();$('hn').value='';hr()}
+function hDel(id){if(confirm('Hapus kebiasaan ini?')){DB.hab=DB.hab.filter(x=>x.id!=id);save();hr()}}
+function hTog(id,d){const h=DB.hab.find(x=>x.id==id);if(h.days[d])delete h.days[d];else h.days[d]=1;save();hr()}
+function streak(h){let n=0;const d=new Date();if(!h.days[ymd(d)])d.setDate(d.getDate()-1);while(h.days[ymd(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function hr(){
+  const ds=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  $('hl').innerHTML=DB.hab.length?DB.hab.map(h=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(h.n)}</b><span><b>🔥 ${streak(h)}</b> <button class="s d" onclick="hDel(${h.id})">✕</button></span></div><div class="dots">${ds.map(d=>{const k=ymd(d);return `<div class="dot ${h.days[k]?'on':''}" onclick="hTog(${h.id},'${k}')">${HD[d.getDay()]}<b>${h.days[k]?'✓':''}</b></div>`}).join('')}</div></div>`).join(''):'<p class="small">Belum ada kebiasaan.</p>';
+}
+
+/* ===== BACKUP ===== */
+function ex(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));a.download='backup-mytools-'+today()+'.json';a.click()}
+function im(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);DB=Object.assign({fin:[],notes:[],rem:[],sav:[],hab:[],upah:2000},d);save();alert('Data berhasil diimpor')}catch(x){alert('File tidak valid')}};
+  r.readAsText(f);
+}
+
+/* ===== INIT ===== */
+$('grid').innerHTML=Object.keys(T).map(k=>`<a class="tool" href="#${k}"><div class="ic">${T[k].i}</div>${T[k].n}</a>`).join('');
+route();
+checkRem();
+</script>
+</body>
+</html>
