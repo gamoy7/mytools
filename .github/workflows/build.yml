@@ -44,12 +44,14 @@ jobs:
           APK=JTFastOrder/app/build/outputs/apk/release/app-release.apk
           VC=$(grep -oP 'versionCode = \K[0-9]+' JTFastOrder/app/build.gradle.kts)
           VN=$(grep -oP 'versionName = "\K[^"]+' JTFastOrder/app/build.gradle.kts)
+          NOTES=JTFastOrder/update_notes.txt
+          [ -f "$NOTES" ] || echo "Perbaikan dan peningkatan." > "$NOTES"
           cp "$APK" JTFastOrder.apk
-          jq -n --argjson vc "$VC" --arg vn "$VN" --rawfile notes JTFastOrder/update_notes.txt \
+          jq -n --argjson vc "$VC" --arg vn "$VN" --rawfile notes "$NOTES" \
             --arg url "https://github.com/${{ github.repository }}/releases/download/latest/JTFastOrder.apk" \
             '{versionCode:$vc, versionName:$vn, notes:$notes, apkUrl:$url}' > version.json
           cat version.json
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest JTFastOrder.apk version.json \
-            --title "JTFastOrder $VN" --notes-file JTFastOrder/update_notes.txt \
+            --title "JTFastOrder $VN" --notes-file "$NOTES" \
             --target "${{ github.sha }}" --latest
