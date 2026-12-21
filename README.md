@@ -2,7 +2,7 @@
 
 Aplikasi Android pendamping kurir J&T: akses Fast Order, scan resi, catatan retur, penghasilan harian, dan alat bantu foto dalam satu aplikasi.
 
-![versi](https://img.shields.io/badge/versi-4.9.12-red) ![android](https://img.shields.io/badge/Android-7.0%2B-green)
+![versi](https://img.shields.io/badge/versi-4.9.15-red) ![android](https://img.shields.io/badge/Android-7.0%2B-green)
 
 ## Fitur
 
