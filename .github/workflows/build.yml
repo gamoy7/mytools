@@ -1,5 +1,10 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,8 +25,31 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: cd JTFastOrder && gradle assembleRelease
+        run: |
+          cd JTFastOrder
+          for i in 1 2 3; do
+            gradle assembleRelease --no-daemon && exit 0
+            echo "Build gagal (percobaan $i), coba lagi dalam 60 detik..."
+            sleep 60
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: JTFastOrder-release
           path: JTFastOrder/app/build/outputs/apk/release/app-release.apk
+      - name: Terbitkan release (untuk pop-up update)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=JTFastOrder/app/build/outputs/apk/release/app-release.apk
+          VC=$(grep -oP 'versionCode = \K[0-9]+' JTFastOrder/app/build.gradle.kts)
+          VN=$(grep -oP 'versionName = "\K[^"]+' JTFastOrder/app/build.gradle.kts)
+          cp "$APK" JTFastOrder.apk
+          jq -n --argjson vc "$VC" --arg vn "$VN" --rawfile notes JTFastOrder/update_notes.txt \
+            --arg url "https://github.com/${{ github.repository }}/releases/download/latest/JTFastOrder.apk" \
+            '{versionCode:$vc, versionName:$vn, notes:$notes, apkUrl:$url}' > version.json
+          cat version.json
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest JTFastOrder.apk version.json \
+            --title "JTFastOrder $VN" --notes-file JTFastOrder/update_notes.txt \
+            --target "${{ github.sha }}" --latest
